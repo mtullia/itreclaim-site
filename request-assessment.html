@@ -8,8 +8,8 @@
 <script src="/assets/gate.js"></script>
 <meta name="description" content="Request an IT asset disposition assessment. Tell ITReclaim what equipment you are retiring, where it is and your data needs, and we will plan next steps.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0b1a33">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0C192F">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -32,12 +32,23 @@
 <script src="/assets/site.js"></script>
 </head>
 <body class="page-request-assessment">
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ACDBB"/><stop offset="1" stop-color="#E8B946"/></linearGradient>
+  </defs>
+  <symbol id="mark" viewBox="0 0 32 32">
+    <path d="M16 2 28 6v10c0 7-5.2 12-12 14C9.2 28 4 23 4 16V6z" fill="#0C192F" stroke="#2ACDBB" stroke-width="2"/>
+    <path d="M11.7 13.4A4.6 4.6 0 0 1 20.3 13.4" fill="none" stroke="#2ACDBB" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M18.5 12.9 20.4 14.2 21.5 12.2" fill="none" stroke="#2ACDBB" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M20.3 16.6A4.6 4.6 0 0 1 11.7 16.6" fill="none" stroke="#E8B946" stroke-width="1.9" stroke-linecap="round"/>
+    <path d="M13.5 17.1 11.6 15.8 10.5 17.8" fill="none" stroke="#E8B946" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/">
-<svg class="logo-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path class="logo-shield" d="M16 2.2 27.6 6.6V15c0 7.2-4.9 12.4-11.6 14.8C9.3 27.4 4.4 22.2 4.4 15V6.6Z"/><path class="logo-shield-inner" transform="matrix(.82 0 0 .82 2.88 2.7)" d="M16 2.2 27.6 6.6V15c0 7.2-4.9 12.4-11.6 14.8C9.3 27.4 4.4 22.2 4.4 15V6.6Z"/><g fill="none" stroke-width="2.4" stroke-linecap="round"><path class="logo-arc-a" d="M10.36 13.45A6 6 0 0 1 21.2 12.5"/><path class="logo-arc-b" d="M21.64 17.55A6 6 0 0 1 10.8 18.5"/></g><path class="logo-head-a" d="M22.3 14.41 22.85 11.55 19.55 13.45Z"/><path class="logo-head-b" d="M9.7 16.6 9.15 19.45 12.45 17.55Z"/></svg>
-      <span class="wordmark"><span class="wordmark-accent">IT</span>Reclaim<span class="visually-hidden"> home</span></span>
+      <img class="brand-logo" src="/assets/media/logo.webp" alt="ITReclaim home" width="654" height="160">
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
       <span class="nav-toggle-open"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="nav-toggle-close"><svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
@@ -48,17 +59,17 @@
         <li class="nav-item has-sub">
           <button class="nav-link sub-toggle" type="button" aria-expanded="false" aria-controls="nav-services">Services <svg class="icon icon-chevron" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <ul class="sub-list" id="nav-services">
-            <li><a class="sub-link" href="/it-asset-disposition"><span>IT Asset Disposition</span></a></li>
-            <li><a class="sub-link" href="/data-sanitization-destruction"><span>Data Sanitization &amp; Destruction</span></a></li>
-            <li><a class="sub-link" href="/asset-recovery-remarketing"><span>IT Asset Recovery &amp; Remarketing</span></a></li>
-            <li><a class="sub-link" href="/electronics-recycling"><span>Electronics Recycling</span></a></li>
+            <li><a class="sub-link" href="/it-asset-disposition"><b>IT Asset Disposition</b><small>The full retirement, inventory to final audit</small></a></li>
+            <li><a class="sub-link" href="/data-sanitization-destruction"><b>Data Sanitization &amp; Destruction</b><small>Wipe or shred, audited per drive</small></a></li>
+            <li><a class="sub-link" href="/asset-recovery-remarketing"><b>IT Asset Recovery &amp; Remarketing</b><small>Resale proceeds on a clear statement</small></a></li>
+            <li><a class="sub-link" href="/electronics-recycling"><b>Electronics Recycling</b><small>Responsible downstream recycling</small></a></li>
           </ul>
         </li>
-        <li class="nav-item"><a class="nav-link" href="/msp-solutions">Solutions for MSPs</a></li>
+        <li class="nav-item"><a class="nav-link" href="/msp-solutions">MSP Program</a></li>
         <li class="nav-item"><a class="nav-link" href="/industries-served">Industries</a></li>
         <li class="nav-item"><a class="nav-link" href="/about">About</a></li>
         <li class="nav-item"><a class="nav-link" href="/contact">Contact</a></li>
-        <li class="nav-item nav-cta"><a class="btn btn-primary btn-sm" href="/request-assessment" aria-current="page">Request an ITAD Assessment</a></li>
+        <li class="nav-item nav-cta"><a class="btn btn-primary btn-sm" href="/request-assessment" aria-current="page">Request an Assessment</a></li>
       </ul>
     </nav>
   </div>
@@ -104,8 +115,9 @@
 <section class="section tone-alt section-form" id="request" aria-labelledby="request-title">
   <div class="container container-narrow">
 <div class="section-head">
-<h2 class="section-title" id="request-title">Your Request</h2><p class="section-intro">It takes about two minutes.</p></div><div class="form-shell">
-<form class="request-form" id="assessment-form" method="post" action="https://formsubmit.co/micah.tullia@itreclaim.com" data-mode="live" data-min-seconds="3" aria-describedby="form-required-note">
+<p class="eyebrow"><svg class="mark" aria-hidden="true" focusable="false"><use href="#mark"/></svg>
+Get started</p><h2 class="section-title" id="request-title">Your Request</h2><p class="section-intro">It takes about two minutes. We serve all industries.</p></div><div class="form-shell">
+<form class="request-form" id="assessment-form" method="post" enctype="multipart/form-data" action="https://formsubmit.co/micah.tullia@itreclaim.com" data-mode="live" data-min-seconds="3" aria-describedby="form-required-note">
   <div class="error-summary" id="error-summary" role="alert" tabindex="-1" hidden>
     <h3 class="error-summary-title">Please Check the Highlighted Fields</h3>
     <ul id="error-list"></ul>
@@ -122,6 +134,8 @@
         <option value="msp">Managed service provider</option>
         <option value="data-center">Data center or hosting provider</option>
         <option value="public-sector">School, hospital or public agency</option>
+        <option value="small-business">Small business or office manager</option>
+        <option value="reseller">IT reseller, broker or recycler</option>
         <option value="other">Other</option>
       </select>
     </div>
@@ -169,13 +183,14 @@
         <label class="chip-choice" for="eq-desktops"><input type="checkbox" id="eq-desktops" name="equipment" value="Desktops"><span>Desktops</span></label>
         <label class="chip-choice" for="eq-servers"><input type="checkbox" id="eq-servers" name="equipment" value="Servers"><span>Servers</span></label>
         <label class="chip-choice" for="eq-storage"><input type="checkbox" id="eq-storage" name="equipment" value="Storage"><span>Storage</span></label>
-        <label class="chip-choice" for="eq-network"><input type="checkbox" id="eq-network" name="equipment" value="Network gear"><span>Network gear</span></label>
+        <label class="chip-choice" for="eq-network"><input type="checkbox" id="eq-network" name="equipment" value="Network Gear"><span>Network Gear</span></label>
         <label class="chip-choice" for="eq-monitors"><input type="checkbox" id="eq-monitors" name="equipment" value="Monitors"><span>Monitors</span></label>
-        <label class="chip-choice" for="eq-phones-tablets"><input type="checkbox" id="eq-phones-tablets" name="equipment" value="Phones &amp; tablets"><span>Phones &amp; tablets</span></label>
-        <label class="chip-choice" for="eq-loose-drives"><input type="checkbox" id="eq-loose-drives" name="equipment" value="Loose drives"><span>Loose drives</span></label>
-        <label class="chip-choice" for="eq-other"><input type="checkbox" id="eq-other" name="equipment" value="Other"><span>Other</span></label>
+        <label class="chip-choice" for="eq-phones-tablets"><input type="checkbox" id="eq-phones-tablets" name="equipment" value="Phones &amp; Tablets"><span>Phones &amp; Tablets</span></label>
+        <label class="chip-choice" for="eq-loose-drives"><input type="checkbox" id="eq-loose-drives" name="equipment" value="Loose Drives"><span>Loose Drives</span></label>
+        <label class="chip-choice" for="eq-other-tech"><input type="checkbox" id="eq-other-tech" name="equipment" value="Printers, UPS &amp; Other Tech"><span>Printers, UPS &amp; Other Tech</span></label>
       </div>
     </fieldset>
+    <p class="field-hint" id="equip-hint">Network Gear: switches, routers, firewalls and access points.</p>
     <div class="form-grid">
       <div class="field">
         <label for="device_count">About how many devices?</label>
@@ -218,6 +233,12 @@
         <label class="choice" for="dd-unsure"><input type="radio" id="dd-unsure" name="data_destruction" value="unsure"><span>Not sure</span></label>
       </div>
     </fieldset>
+    <div class="field field-file">
+      <label for="inventory">Have an inventory list? <span class="field-hint-inline">(optional)</span></label>
+      <input id="inventory" name="attachment" type="file" accept=".xlsx,.xls,.csv" aria-describedby="inventory-hint" data-max-mb="8">
+      <p class="field-hint" id="inventory-hint">Upload a spreadsheet (.xlsx or .csv, up to 8 MB). Models, quantities and serial numbers only, please, never passwords or data from the devices.</p>
+      <p class="field-error" id="inventory-error" hidden></p>
+    </div>
     <div class="field">
       <label for="message">Anything else we should know?</label>
       <textarea id="message" name="message" rows="5" maxlength="5000" aria-describedby="message-hint"></textarea>
@@ -262,10 +283,7 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <a class="brand brand-footer" href="/">
-<svg class="logo-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path class="logo-shield" d="M16 2.2 27.6 6.6V15c0 7.2-4.9 12.4-11.6 14.8C9.3 27.4 4.4 22.2 4.4 15V6.6Z"/><path class="logo-shield-inner" transform="matrix(.82 0 0 .82 2.88 2.7)" d="M16 2.2 27.6 6.6V15c0 7.2-4.9 12.4-11.6 14.8C9.3 27.4 4.4 22.2 4.4 15V6.6Z"/><g fill="none" stroke-width="2.4" stroke-linecap="round"><path class="logo-arc-a" d="M10.36 13.45A6 6 0 0 1 21.2 12.5"/><path class="logo-arc-b" d="M21.64 17.55A6 6 0 0 1 10.8 18.5"/></g><path class="logo-head-a" d="M22.3 14.41 22.85 11.55 19.55 13.45Z"/><path class="logo-head-b" d="M9.7 16.6 9.15 19.45 12.45 17.55Z"/></svg>
-        <span class="wordmark"><span class="wordmark-accent">IT</span>Reclaim<span class="visually-hidden"> home</span></span>
-      </a>
+      <a class="plate" href="/"><img class="brand-logo" src="/assets/media/logo.webp" alt="ITReclaim home" width="654" height="160" loading="lazy"></a>
       <p class="footer-tagline">IT asset disposition: data destruction, chain of custody, resale and recycling for retired business equipment.</p>
       <p class="footer-area">Pickups nationwide. One project lead and one record set per job.</p>
     </div>

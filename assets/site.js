@@ -206,6 +206,17 @@
     });
   }
 
+  /* ---------- hero video: hold still when the visitor asks for less motion (the poster image shows instead) ---------- */
+  function initHeroVideo() {
+    var v = document.querySelector(".hero-video");
+    if (!v || !window.matchMedia) return;
+    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function apply() { if (mq.matches) { try { v.pause(); } catch (e) {} } else { var p = v.play && v.play(); if (p && p.catch) p.catch(function () {}); } }
+    apply();
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+  }
+  ready(initHeroVideo);
+
   /* ---------- email opt-out form (D-245) ---------- */
   function initOptout() {
     var form = document.getElementById("optout-form");
@@ -300,6 +311,12 @@
           if (v.trim() && v.replace(/\D/g, "").length < 7) return "Enter a phone number with at least 7 digits.";
           return "";
         } },
+      { id: "inventory", test: function () {
+          var f = form.elements.attachment && form.elements.attachment.files && form.elements.attachment.files[0];
+          var max = (parseInt(form.elements.attachment.getAttribute("data-max-mb"), 10) || 8) * 1024 * 1024;
+          if (f && f.size > max) return "That file is larger than " + (max / 1048576) + " MB. Send a smaller list, or email it to us after you submit.";
+          return "";
+        } },
       { id: "consent", test: function () { return form.elements.consent.checked ? "" : "Check the box so we can use these details to reply."; } }
     ];
 
@@ -385,6 +402,14 @@
         return;
       }
       var button = form.querySelector("button[type=submit]");
+      // An inventory file cannot ride in the JSON background post. With a file chosen, the form is posted natively
+      // (multipart/form-data, the way FormSubmit documents attachments) and FormSubmit returns to the thank-you page.
+      if (form.elements.attachment && form.elements.attachment.files && form.elements.attachment.files.length) {
+        button.disabled = true;
+        status.textContent = "Sending your request and your file...";
+        HTMLFormElement.prototype.submit.call(form);
+        return;
+      }
       button.disabled = true;
       status.textContent = "Sending your request...";
       postForm(form, function () { done(false); }, function () {
