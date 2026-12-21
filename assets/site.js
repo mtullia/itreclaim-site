@@ -217,10 +217,14 @@
   }
   ready(initHeroVideo);
 
-  /* ---------- email opt-out form (D-245) ---------- */
+  /* ---------- email opt-out form (D-245; S23.25.07, D-364) ----------
+     Live with data-intake: the request goes first to the intake function, which signs it for the CRM's form receiver;
+     the CRM suppresses the address at once. Anything but "accepted" falls back to the plain FormSubmit post, as before.
+     The code also travels in `message`, the one field today's intake function forwards as is. */
   function initOptout() {
     var form = document.getElementById("optout-form");
     if (!form) return;
+    var started = Date.now();
     // The link carries only an opaque code (?t=...), never the address. Keep it in the form, then drop it from the
     // address bar so it is not kept in history or shared by copying the address.
     var m = /[?&]t=([0-9a-f]{48})(?:&|$)/.exec(window.location.search);
@@ -231,14 +235,57 @@
       if (window.history && window.history.replaceState) window.history.replaceState(null, "", window.location.pathname);
     }
     form.addEventListener("submit", function (e) {
-      if (form.getAttribute("data-mode") !== "preview") return;   // live: a plain post to the form endpoint
+      if (form.getAttribute("data-mode") === "preview") {
+        e.preventDefault();
+        document.getElementById("optout-status").textContent = "Preview site: your request was checked in the browser, but this preview does not send it anywhere.";
+        return;
+      }
+      if (!form.getAttribute("data-intake")) return;              // no intake function: a plain post to the form endpoint
       e.preventDefault();
-      document.getElementById("optout-status").textContent = "Preview site: your request was checked in the browser, but this preview does not send it anywhere.";
+      var next = form.getAttribute("data-next");
+      if (form.elements._honey.value) { window.location.href = next; return; }
+      var button = form.querySelector("button[type=submit]");
+      button.disabled = true;
+      document.getElementById("optout-status").textContent = "Sending...";
+      var data = intakePayload(form, started);
+      // The Worker forwards only `message` of these, so the code and the "Also delete my data" box are repeated there.
+      var said = [];
+      if (data.opt_out_code) said.push("Opt-out code: " + data.opt_out_code);
+      if (data.delete_data) said.push("Delete my data: yes");
+      if (said.length) data.message = said.join("\n");
+      postIntake(form, data, function () { window.location.href = next; }, function () {
+        HTMLFormElement.prototype.submit.call(form);              // the FormSubmit post, exactly as without the intake
+      });
     });
   }
 
+  /* ---------- equipment boxes (D-359) ----------
+     FormSubmit keeps only one value of a repeated key, so the boxes never post themselves. With JS, the name comes off each
+     box and ONE hidden field equipment="A, B, C" carries the picks (kept current on every change and again right before
+     any submit, native or background). Without JS the boxes keep their own distinct names (equipment_laptops ...), so a
+     native post still carries every pick, one column each. */
+  function initEquipment(form) {
+    var boxes = form.querySelectorAll("input[type=checkbox][data-equipment]");
+    if (!boxes.length) return null;
+    var hidden = document.createElement("input");
+    hidden.type = "hidden";
+    hidden.name = "equipment";
+    form.appendChild(hidden);
+    Array.prototype.forEach.call(boxes, function (b) { b.removeAttribute("name"); });
+    var sync = function () {
+      var picked = [];
+      Array.prototype.forEach.call(boxes, function (b) { if (b.checked) picked.push(b.value); });
+      hidden.value = picked.join(", ");
+      hidden.disabled = !picked.length;   // nothing picked: no empty equipment field is sent
+    };
+    form.addEventListener("change", sync);
+    sync();
+    return sync;
+  }
+
   /* ---------- shared FormSubmit post ----------
-     The endpoint is the form action (plain address or hashed alias); the AJAX variant adds /ajax/. The only network call. */
+     The endpoint is the form action (plain address or hashed alias); the AJAX variant adds /ajax/.
+     One retry after a 5xx answer (FormSubmit hiccups); a network error or a 4xx is not retried. */
   function postForm(form, onOk, onFail) {
     var endpoint = form.getAttribute("action") || "";
     var target = endpoint.replace(/^(https:\/\/formsubmit\.co\/)(?!ajax\/)/, "$1ajax/");
@@ -247,14 +294,73 @@
       if (key === "_next" || key === "_honey") return;
       payload[key] = Object.prototype.hasOwnProperty.call(payload, key) ? payload[key] + ", " + value : value;
     });
-    fetch(target, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+    var body = JSON.stringify(payload);
+    var attempt = function (retry) {
+      fetch(target, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: body })
+      .then(function (r) {
+        if (r.status >= 500 && retry) { attempt(false); return null; }
+        if (!r.ok) throw new Error("status " + r.status);
+        return r.json();
+      }).then(function (data) {
+        if (data === null) return;   // the retry is on its way
+        if (data && (data.success === false || data.success === "false")) throw new Error("rejected");
+        onOk();
+      }).catch(onFail);
+    };
+    attempt(true);
+  }
+
+  /* ---------- CRM intake (D-331, D-W1210) ----------
+     When the build sets data-intake (facts: intake_endpoint), the form goes first to the site's own intake function,
+     which signs it on the server and hands it to the CRM. This page never holds a key. Anything but a plain
+     "accepted" answer (intake off, CRM unreachable, a refusal) falls back to the FormSubmit post above, so no request is lost. */
+  function newId() {
+    var c = window.crypto;
+    if (c && c.randomUUID) return c.randomUUID();
+    var b = new Uint8Array(16);
+    c.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+  }
+
+  function intakePayload(form, started) {
+    var data = {};
+    new FormData(form).forEach(function (value, key) {
+      if (key === "attachment" || (key.charAt(0) === "_" && key !== "_honey")) return;
+      if (key === "equipment") data.equipment = String(value).split(", ").filter(Boolean);   // the Worker takes an array or the joined string
+      else data[key] = value;
+    });
+    data.elapsed_ms = String(Date.now() - started);
+    data.submission_id = form.getAttribute("data-submission-id") || newId();
+    form.setAttribute("data-submission-id", data.submission_id);   // a retry is the same submission
+    var q = new URLSearchParams(window.location.search);
+    ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) { if (q.get(k)) data[k] = q.get(k).slice(0, 120); });
+    if (document.referrer) data.referrer = document.referrer.slice(0, 500);
+    if (!data.source) data.source = window.location.pathname;
+    return data;
+  }
+
+  function postIntake(form, data, onOk, onFallback) {
+    var target = form.getAttribute("data-intake");
+    if (!target) { onFallback(); return; }
+    fetch(target, { method: "POST", headers: { "Accept": "application/json", "Content-Type": "application/json" }, body: JSON.stringify(data) })
     .then(function (r) {
-      if (!r.ok) throw new Error("status " + r.status);
+      if (r.status !== 200) throw new Error("status " + r.status);
       return r.json();
-    }).then(function (data) {
-      if (data && (data.success === false || data.success === "false")) throw new Error("rejected");
+    }).then(function (res) {
+      if (!res || res.accepted !== true) throw new Error("not accepted");
       onOk();
-    }).catch(onFail);
+    }).catch(function () { onFallback(); });
+  }
+
+  function readAttachment(file, onDone, onFail) {
+    if (!/\.(xlsx|csv)$/i.test(file.name)) { onFail(); return; }   // the CRM takes PDF, XLSX and CSV; .xls goes by FormSubmit
+    var reader = new FileReader();
+    reader.onload = function () {
+      var url = String(reader.result || "");
+      onDone({ filename: file.name, content_b64: url.slice(url.indexOf(",") + 1) });
+    };
+    reader.onerror = onFail;
+    reader.readAsDataURL(file);
   }
 
   /* ---------- checklist lead form (home) ----------
@@ -279,9 +385,12 @@
       var button = form.querySelector("button[type=submit]");
       button.disabled = true;
       status.textContent = "Sending...";
-      postForm(form, function () { window.location.href = next; }, function () {
-        button.disabled = false;
-        status.textContent = "Sorry, that could not be sent. Please try again in a moment.";
+      var go = function () { window.location.href = next; };
+      postIntake(form, intakePayload(form, started), go, function () {
+        postForm(form, go, function () {
+          button.disabled = false;
+          status.textContent = "Sorry, that could not be sent. Please try again in a moment.";
+        });
       });
     });
   }
@@ -298,6 +407,7 @@
     var formError = document.getElementById("form-error");
     var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     form.noValidate = true;
+    var syncEquipment = initEquipment(form) || function () {};
 
     var checks = [
       { id: "company_name", test: function (v) { return v.trim() ? "" : "Enter your organization's name."; } },
@@ -387,6 +497,7 @@
         return;
       }
       summary.hidden = true;
+      syncEquipment();   // one equipment="A, B, C" field, current, before any post (D-359)
       var elapsed = Date.now() - started;
       form.elements.elapsed_ms.value = String(elapsed);
       var minMs = (parseInt(form.getAttribute("data-min-seconds"), 10) || 3) * 1000;
@@ -402,22 +513,28 @@
         return;
       }
       var button = form.querySelector("button[type=submit]");
-      // An inventory file cannot ride in the JSON background post. With a file chosen, the form is posted natively
-      // (multipart/form-data, the way FormSubmit documents attachments) and FormSubmit returns to the thank-you page.
-      if (form.elements.attachment && form.elements.attachment.files && form.elements.attachment.files.length) {
-        button.disabled = true;
-        status.textContent = "Sending your request and your file...";
-        HTMLFormElement.prototype.submit.call(form);
-        return;
-      }
+      var file = form.elements.attachment && form.elements.attachment.files && form.elements.attachment.files[0];
+      // FormSubmit route for a chosen file: an inventory file cannot ride in its JSON background post, so the form is
+      // posted natively (multipart/form-data, the way FormSubmit documents attachments) and returns to the thank-you page.
+      var nativePost = function () { HTMLFormElement.prototype.submit.call(form); };
+      var ajaxPost = function () {
+        postForm(form, function () { done(false); }, function () {
+          button.disabled = false;
+          status.textContent = "";
+          formError.hidden = false;
+          formError.focus();
+        });
+      };
+      var fallback = file ? nativePost : ajaxPost;
       button.disabled = true;
-      status.textContent = "Sending your request...";
-      postForm(form, function () { done(false); }, function () {
-        button.disabled = false;
-        status.textContent = "";
-        formError.hidden = false;
-        formError.focus();
-      });
+      status.textContent = file ? "Sending your request and your file..." : "Sending your request...";
+      var data = intakePayload(form, started);
+      if (!form.getAttribute("data-intake")) { fallback(); return; }
+      if (!file) { postIntake(form, data, function () { done(false); }, fallback); return; }
+      readAttachment(file, function (att) {
+        data.attachment = att;
+        postIntake(form, data, function () { done(false); }, fallback);
+      }, fallback);
     });
   }
 })();
