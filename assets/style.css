@@ -276,6 +276,7 @@ body:has(.preview-ribbon) .site-footer { padding-bottom: var(--space-7); }
   .steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .steps-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .step:not(:last-child)::after { content: ""; position: absolute; top: 1.0625rem; left: 2.75rem; right: -0.9rem; height: 2px; background: var(--accent-line); }
+  .steps-3 .step:nth-child(3n)::after { display: none; }   /* five steps in rows of three: no line off the row end */
 }
 .step { position: relative; padding-top: 3.125rem; min-width: 0; }
 .step-no {
@@ -648,6 +649,7 @@ h1, h2, h3, h4, .btn, .nav-link, .sub-link { font-family: var(--font-display); }
 .page-hero .last-updated { color: var(--dark-muted); }
 .page-hero .status-label { background: rgb(232 185 70 / 0.15); color: #f2dda0; }
 .page-hero-lead { margin-top: 0; }
+.page-enterprise .page-hero .hero-actions, .page-msp-solutions .page-hero .hero-actions { margin-top: 1.5rem; }
 
 .pillars { position: relative; z-index: 3; margin-top: -4rem; }
 .pillar-row { list-style: none; display: grid; background: #fff; box-shadow: 0 22px 50px rgb(12 25 47 / 0.18); }
