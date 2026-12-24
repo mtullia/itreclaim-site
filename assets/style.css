@@ -567,8 +567,9 @@ h1, h2, h3, h4, .btn, .nav-link, .sub-link { font-family: var(--font-display); }
 /* ---------- 4. Header and navigation ---------- */
 .site-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--border); }
 .header-inner { display: flex; align-items: center; gap: var(--space-4); min-height: 4.5rem; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; text-decoration: none; min-height: 2.75rem; }
-.brand-logo { height: 2.9rem; width: auto; display: block; }
+.brand { display: inline-flex; flex: none; align-items: center; text-decoration: none; min-height: 2.75rem; }
+/* never squeezed: as a flex item under the global img { max-width: 100% } the logo narrowed while its height stayed (Safari) */
+.brand-logo { flex: none; height: 2.9rem; width: auto; max-width: none; display: block; }
 .nav-toggle {
   margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0.5rem 0.9rem;
   background: var(--navy-900); color: #fff; border: 0; border-radius: 4px; font: 600 0.9rem var(--font-display); cursor: pointer;
@@ -603,12 +604,13 @@ h1, h2, h3, h4, .btn, .nav-link, .sub-link { font-family: var(--font-display); }
 .js .sub-list { display: none; }
 .js .sub-toggle[aria-expanded="true"] + .sub-list { display: block; }
 @media (min-width: 72em) {
-  .header-inner { flex-wrap: nowrap; min-height: 5.25rem; }
+  .header-inner { flex-wrap: nowrap; min-height: 5.25rem; gap: var(--space-3); }
   .brand-logo { height: 3.6rem; }
   .nav-toggle, .nav-toggle[hidden] { display: none; }
   .site-nav, .js .site-nav { display: block; flex-basis: auto; margin-left: auto; }
   .nav-list { flex-direction: row; align-items: center; gap: 2px; padding: 0; }
-  .nav-link { width: auto; padding-inline: 0.75rem; }
+  /* the row is at most 70rem wide at every desktop size: logo at its natural shape + seven items must fit it */
+  .nav-link { width: auto; gap: var(--space-1); padding-inline: 0.5rem; font-size: 0.925rem; }
   .nav-link[aria-current="page"], .is-current > .sub-toggle { box-shadow: inset 0 -3px 0 var(--teal-500); border-radius: 4px 4px 0 0; }
   .nav-item { position: relative; }
   .sub-list {
@@ -618,8 +620,8 @@ h1, h2, h3, h4, .btn, .nav-link, .sub-link { font-family: var(--font-display); }
   }
   .js .sub-toggle[aria-expanded="true"] + .sub-list, .no-js .has-sub:hover .sub-list, .no-js .has-sub:focus-within .sub-list { display: grid; }
   .no-js .sub-list { display: none; }
-  .nav-cta { padding: 0 0 0 0.6rem; }
-  .nav-cta .btn { width: auto; min-height: 2.6rem; padding: 0.6rem 1rem; font-size: 0.9rem; }
+  .nav-cta { padding: 0 0 0 0.4rem; }
+  .nav-cta .btn { width: auto; min-height: 2.6rem; padding: 0.6rem 0.8rem; font-size: 0.9rem; }
 }
 
 /* ---------- 5. Heroes ---------- */
@@ -769,6 +771,9 @@ h1, h2, h3, h4, .btn, .nav-link, .sub-link { font-family: var(--font-display); }
 .footer-col ul { list-style: none; display: grid; gap: 0; }
 .footer-col a { display: inline-flex; align-items: center; min-height: 2.25rem; }
 .footer-address { margin-top: 0.75rem; }
+.footer-person { display: grid; justify-items: start; margin-top: 0.5rem; }
+.footer-person a, .contact-person a { overflow-wrap: anywhere; }
+.contact-person-name { font-weight: 700; }
 .footer-bottom-wrap { border-top: 1px solid #1d2d48; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding-block: 1.25rem; font-size: 0.8125rem; }
 .footer-bottom p { margin: 0; }
